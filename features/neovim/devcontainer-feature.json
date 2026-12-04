@@ -1,0 +1,21 @@
+{
+  "name": "NeoVIM",
+  "id": "neovim",
+  "version": "0.1.1",
+  "description": "Installs the neovim command-line interface.",
+  "options": {
+    "version": {
+      "type": "string",
+      "default": "latest",
+      "description": "neovim release to install (e.g. '0.12.0') or 'latest'."
+    },
+    "gitConfig": {
+      "type": "string",
+      "default": "",
+      "description": "Git url for a config definition that is cloned into the ~/.config/nvim folder."
+    }
+  },
+  "installsAfter": [
+    "ghcr.io/devcontainers/features/common-utils"
+  ]
+}

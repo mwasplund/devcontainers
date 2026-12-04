@@ -1,0 +1,16 @@
+{
+  "name": "OpenCode CLI",
+  "id": "opencode",
+  "version": "0.4.0",
+  "description": "Installs the opencode command-line interface for agent-based coding to /usr/local/bin, and seeds the OpenCode credentials from a host-exported JSON file so ephemeral containers start authenticated without a manual login.",
+  "options": {
+    "version": {
+      "type": "string",
+      "default": "latest",
+      "description": "opencode release to install (e.g. '1.0.180') or 'latest'."
+    }
+  },
+  "installsAfter": [
+    "ghcr.io/devcontainers/features/common-utils"
+  ]
+}
