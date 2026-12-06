@@ -1,0 +1,26 @@
+#!/bin/sh
+set +x
+set -eu
+
+if [ -z "${OPENCODE_AUTH_SEED_JSON:-}" ]; then
+  exit 0
+fi
+
+# Some pinned CLI releases do not support importing credentials.
+if ! help="$(opencode auth import --help 2>/dev/null)"; then
+  help=''
+fi
+case "$help" in
+  *'auth import'*'--standalone'*) ;;
+  *) echo 'OpenCode auth: skipping seed; this CLI does not support standalone auth import.' >&2; exit 0 ;;
+esac
+
+# CLI diagnostics for malformed input could contain credentials.
+if ! printf '%s\n' "$OPENCODE_AUTH_SEED_JSON" | opencode auth import --standalone >/dev/null 2>&1; then
+  echo 'OpenCode auth: import failed; check the seed and OpenCode version.' >&2
+  exit 1
+fi
+echo 'OpenCode auth: seed imported.'
+if ! opencode reload >/dev/null 2>&1; then
+  echo 'OpenCode auth: seed imported, but the shared server could not be reloaded.' >&2
+fi

@@ -22,9 +22,6 @@ rm -f /tmp/opencode-install.sh
 
 install -m 0755 /root/.opencode/bin/opencode /usr/local/bin/opencode
 
-# The feature installs a seed script that the container entrypoint runs at
-# start. It replays a host-extracted credential dump into the container's own
-# OpenCode database, so an ephemeral container starts authenticated without
-# ever sharing a live database file with the host.
+# The postStartCommand runs this as the remote user, not during image build.
 FEATURE_DIR="$(dirname "$0")"
 install -D -m 0755 "${FEATURE_DIR}/seed-auth" /usr/local/bin/opencode-seed-auth
