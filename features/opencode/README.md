@@ -1,20 +1,27 @@
 # OpenCode devcontainer feature
 
-Installs the OpenCode V2 CLI and seeds credentials into each container's own database without sharing the host's live SQLite database.
+Installs the OpenCode V2 CLI. Credential seeding is optional: if you only want the CLI, add the feature without configuring a host export or mount. Startup skips the import when no seed is present or the installed CLI does not support standalone auth import.
 
-## Set up a consuming project
+## Opt in to credential seeding
 
 Copy `features/opencode/extract-auth.sh` from this repository into the consuming project's `.devcontainer/opencode-extract-auth.sh`. Feature packages are installed inside the container, so their scripts are not available on the host before container creation. Dev Container features cannot define a host-side `initializeCommand`.
 
-Add this command to the project's `.devcontainer/devcontainer.json` (alongside its OpenCode feature reference):
+In a trusted dev container, add the host export command and a read-only mount to the project's `.devcontainer/devcontainer.json` (alongside its OpenCode feature reference):
 
 ```json
 {
-  "initializeCommand": "sh \"${localWorkspaceFolder}/.devcontainer/opencode-extract-auth.sh\" \"${localWorkspaceFolder}/.devcontainer/opencode-auth/seed.json\""
+  "initializeCommand": [
+    "sh",
+    "${localWorkspaceFolder}/.devcontainer/opencode-extract-auth.sh",
+    "${localWorkspaceFolder}/.devcontainer/opencode-auth/seed.json"
+  ],
+  "mounts": [
+    "source=${localWorkspaceFolder}/.devcontainer/opencode-auth,target=/usr/local/share/opencode-auth,type=bind,readonly"
+  ]
 }
 ```
 
-Ignore `.devcontainer/opencode-auth/` in the consuming project's `.gitignore` and exclude `opencode-auth/` from `.devcontainer/.dockerignore` when the build context is `.devcontainer` (or `.devcontainer/opencode-auth/` from the workspace-root `.dockerignore` when building from the workspace root): the seed contains secrets and must not be sent in the image build context. The feature mounts this directory at `/usr/local/share/opencode-auth`; the host command creates it before the container starts. Feature mounts cannot be marked read-only, so `seed-auth` never modifies the mounted seed. Keep other files out of this directory.
+Set up the ignore rules before creating the seed: ignore `.devcontainer/opencode-auth/` in the consuming project's `.gitignore` and exclude `opencode-auth/` from `.devcontainer/.dockerignore` when the build context is `.devcontainer` (or `.devcontainer/opencode-auth/` from the workspace-root `.dockerignore` when building from the workspace root). The seed contains secrets and must not be sent in the image build context. The host command creates the directory before Docker mounts it. Keep other files out of this directory.
 
 The host script calls `opencode auth export --standalone`, writes to a private mode-`0600` temporary file, and atomically publishes the completed JSON seed. It looks for `opencode` on `PATH` and under `~/.opencode/bin` for GUI applications that do not inherit shell startup settings. Export errors stop container initialization without overwriting an existing seed; a successful export of `[]` means there are no saved accounts. Mounting the *directory* (rather than the file) ensures container restarts see new snapshots after atomic replacement.
 
@@ -22,7 +29,7 @@ The feature runs `opencode-seed-auth` as the container's remote user at startup.
 
 ### Upgrading from feature 0.3
 
-Change the host script's output path from `.devcontainer/opencode-auth-seed.json` to `.devcontainer/opencode-auth/seed.json`, and update the ignore rules as above. Copy the current `extract-auth.sh` into the project. Older file-mounted configurations cannot see atomically replaced seeds on an already-running container. Rebuild the container to apply the new feature mount; the old seed file can then be removed securely from the host.
+Change the host script's output path from `.devcontainer/opencode-auth-seed.json` to `.devcontainer/opencode-auth/seed.json`, and configure the directory mount and ignore rules as above. Copy the current `extract-auth.sh` into the project. Older file-mounted configurations cannot see atomically replaced seeds on an already-running container. Rebuild the container to apply the new mount; the old seed file can then be removed securely from the host.
 
 ## Host prerequisite
 
@@ -30,7 +37,7 @@ The host must have saved credentials that OpenCode V2 reads. Check with `opencod
 
 ## Test the scripts
 
-The scripts log UID, file ownership/mode, OpenCode version, and each step's status, but do not print the seed contents. On failure, inspect the Dev Container initialize and post-start logs, or run `opencode-seed-auth` in the container. Redact any OpenCode CLI errors before sharing them; do not paste seed files or unredacted logs into an issue.
+The scripts report errors without printing the seed or raw CLI diagnostics. On failure, inspect the Dev Container initialize and post-start logs, or run `opencode-seed-auth` in the container. Do not share seed files or unredacted CLI logs.
 
 With OpenCode V2 installed on the host, extract credentials into a private location:
 
