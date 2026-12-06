@@ -1,19 +1,9 @@
 #!/bin/sh
+set +x
 set -eu
 
-seed="${OPENCODE_AUTH_SEED_FILE:-/usr/local/share/opencode-auth/seed.json}"
-seed_dir="$(dirname -- "$seed")"
-
-if [ ! -e "$seed" ]; then
-  # A private host directory may hide even the existence of its files.
-  if [ ! -d "$seed_dir" ] || [ -x "$seed_dir" ]; then
-    exit 0
-  fi
-  if ! sudo -n true 2>/dev/null; then
-    echo 'OpenCode auth: cannot access the seed directory; match the host UID or enable passwordless sudo.' >&2
-    exit 1
-  fi
-  sudo -n test -e "$seed" || exit 0
+if [ -z "${OPENCODE_AUTH_SEED_JSON:-}" ]; then
+  exit 0
 fi
 
 # Some pinned CLI releases do not support importing credentials.
@@ -25,21 +15,8 @@ case "$help" in
   *) echo 'OpenCode auth: skipping seed; this CLI does not support standalone auth import.' >&2; exit 0 ;;
 esac
 
-if [ -r "$seed" ] && [ -f "$seed" ]; then
-  import_file="$seed"
-else
-  umask 077
-  import_file="$(mktemp)"
-  trap 'rm -f -- "$import_file"' EXIT
-  trap 'exit 1' HUP INT TERM
-  if ! sudo -n test -f "$seed" || ! sudo -n cat -- "$seed" > "$import_file"; then
-    echo 'OpenCode auth: cannot read the seed; match the host UID or enable passwordless sudo.' >&2
-    exit 1
-  fi
-fi
-
 # CLI diagnostics for malformed input could contain credentials.
-if ! opencode auth import --standalone -- "$import_file" >/dev/null 2>&1; then
+if ! printf '%s\n' "$OPENCODE_AUTH_SEED_JSON" | opencode auth import --standalone >/dev/null 2>&1; then
   echo 'OpenCode auth: import failed; check the seed and OpenCode version.' >&2
   exit 1
 fi

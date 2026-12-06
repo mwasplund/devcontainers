@@ -2,7 +2,7 @@
   "name": "OpenCode CLI",
   "id": "opencode",
   "version": "0.4.1",
-  "description": "Installs the OpenCode CLI and optionally imports a host-exported credential seed at container startup.",
+  "description": "Installs the OpenCode CLI and optionally imports credentials from OPENCODE_AUTH_SEED_JSON at container startup.",
   "options": {
     "version": {
       "type": "string",
