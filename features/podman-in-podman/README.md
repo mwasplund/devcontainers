@@ -36,7 +36,7 @@ Podman reports errors directly, Ctrl-C stops the service, and there is no hidden
 
 ## Verification
 
-`python3 -m unittest discover -s tests -p 'test_*.py'` checks the platform/version gates, namespace-helper setup, build-fixture staging and preservation of native storage/security metadata using fake image-build commands. It installs nothing and is not rootless qualification. The Podman Feature PR workflow builds the local Feature with a reference Dev Container CLI and verifies installation/version admission inside the image; it does not create a Dev Container, run nested containers or publish an archive. Docker can build this image but cannot run its Podman-specific `unmask=/proc/*` profile. Live rootless networking, native API environment updates and retained-storage reopen remain unverified for 0.2.0 and require explicit qualification on a compatible Podman host before production enablement. Build-only CI success is not a passing or skipped runtime test.
+The Podman Feature PR workflow builds the local Feature with a reference Dev Container CLI and verifies installation/version admission inside the image; it does not create a Dev Container, run nested containers or publish an archive. Docker can build this image but cannot run its Podman-specific `unmask=/proc/*` profile. Live rootless networking, native API environment updates and retained-storage reopen remain unverified for 0.2.0 and require explicit qualification on a compatible Podman host before production enablement. Build-only CI success is not a passing or skipped runtime test.
 
 ## Compatibility and host requirements
 
