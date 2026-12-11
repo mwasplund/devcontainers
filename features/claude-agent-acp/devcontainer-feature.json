@@ -1,0 +1,17 @@
+{
+  "name": "Claude Agent ACP adapter",
+  "id": "claude-agent-acp",
+  "version": "0.1.0",
+  "description": "Installs the claude-agent-acp adapter to /usr/local/bin so ACP clients can run Claude Code. Requires Node.js 22 or newer.",
+  "options": {
+    "version": {
+      "type": "string",
+      "default": "latest",
+      "description": "@agentclientprotocol/claude-agent-acp npm release to install (e.g. '0.117.0') or 'latest'."
+    }
+  },
+  "installsAfter": [
+    "ghcr.io/devcontainers/features/common-utils",
+    "ghcr.io/devcontainers/features/node"
+  ]
+}
