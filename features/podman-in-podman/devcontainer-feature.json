@@ -1,8 +1,8 @@
 {
   "id": "podman-in-podman",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "name": "Rootless Podman-in-Podman",
-  "description": "Installs rootless Podman and podman-compose for the Ubuntu 24.04 vscode user, with the outer mounts and security options needed for nested containers. Requires compatible enclosing user namespaces.",
+  "description": "Installs distro-packaged rootless Podman 5.7+ and podman-compose for the Ubuntu 26.04 vscode user, with the outer mounts and security options needed for nested containers. Requires compatible enclosing user namespaces.",
   "securityOpt": ["seccomp=unconfined", "unmask=/proc/*"],
   "mounts": [
     {

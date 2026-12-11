@@ -1,0 +1,37 @@
+name: Build and test Podman Feature
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - features/podman-in-podman/**
+      - tests/test_podman_feature.py
+      - test/podman-in-podman/**
+      - .github/workflows/test-podman-feature-pr.yml
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Test installer contracts without installation
+        run: python3 -m unittest discover -s tests -p 'test_*.py'
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install pinned reference Dev Container CLI
+        run: npm install --global @devcontainers/cli@0.89.0
+      - name: Build the local Feature without runtime creation or publishing
+        run: |
+          fixture=$(mktemp -d /tmp/podman-feature-fixture-XXXXXXXX)
+          cp -a test/podman-in-podman/. "$fixture/"
+          mkdir -p "$fixture/.devcontainer/features/podman-in-podman"
+          cp -a features/podman-in-podman/. "$fixture/.devcontainer/features/podman-in-podman/"
+          devcontainer build --workspace-folder "$fixture" --image-name podman-feature:pr

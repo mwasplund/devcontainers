@@ -7,8 +7,8 @@ if [ "$(id -u)" -ne 0 ]; then
 fi
 
 . /etc/os-release
-if [ "$ID" != ubuntu ] || [ "$VERSION_ID" != 24.04 ]; then
-    echo "podman-in-podman: this local Feature currently targets Ubuntu 24.04" >&2
+if [ "$ID" != ubuntu ] || [ "$VERSION_ID" != 26.04 ]; then
+    echo "podman-in-podman: this Feature requires an Ubuntu 26.04 base for distro-packaged Podman 5.7+" >&2
     exit 1
 fi
 
@@ -24,6 +24,12 @@ DEBIAN_FRONTEND=noninteractive apt-get install -y \
     podman podman-compose uidmap slirp4netns libcap2-bin
 apt-get clean
 rm -rf /var/lib/apt/lists/*
+
+podman_version=$(podman --version | awk '{print $3}')
+if ! printf '%s\n' "$podman_version" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+$' || ! dpkg --compare-versions "$podman_version" ge 5.7.0; then
+    echo "podman-in-podman: packages did not provide Podman 5.7+; rebuild with a supported Ubuntu 26.04 base" >&2
+    exit 1
+fi
 
 # Replace setuid-root with mapping-only capabilities so the helpers retain the
 # caller's UID and can manage its child namespace without outer CAP_SYS_ADMIN.
