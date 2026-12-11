@@ -1,0 +1,8 @@
+{
+  "image": "mcr.microsoft.com/devcontainers/base:ubuntu26.04",
+  "features": {
+    "./features/podman-in-podman": {}
+  },
+  "runArgs": ["--tmpfs=/tmp:rw,exec,mode=1777"],
+  "remoteUser": "vscode"
+}

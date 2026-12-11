@@ -1,6 +1,8 @@
 # Podman-in-Podman Feature
 
-This Feature installs Podman, podman-compose and rootless prerequisites using Ubuntu 24.04's normal package dependencies. It supports the `vscode` user with home `/home/vscode`. Podman selects its own storage driver, runtime, networking and cgroup settings. There is no custom engine configuration, Python runtime helper, storage bootstrap, API supervisor, readiness loop, privileged flag or host engine socket.
+This Feature installs Podman 5.7+, podman-compose and rootless prerequisites using Ubuntu 26.04's signed distribution packages and verifies the installed engine version. It supports the `vscode` user with home `/home/vscode`. Podman selects its own storage driver, runtime, networking and cgroup settings. There is no custom engine configuration, Python runtime helper, storage bootstrap, API supervisor, readiness loop, privileged flag or host engine socket. This is the current supported distribution release, not a promise to install every newer upstream Podman release immediately.
+
+Feature 0.2.0 requires an Ubuntu 26.04 base. Consumers upgrading from 0.1.0 must change their base image and OCI digest pin together. Keep the existing storage volume name and user mappings, stop and join users of the old engine, and take application-level backups of valuable data before recreating the development environment. The installer never resets, deletes, migrates or changes ownership of an existing engine graph. Retain older digest pins for Ubuntu 24.04 consumers until they deliberately upgrade.
 
 At image-build time, the Feature replaces the mapping helpers' setuid-root bits with `cap_setuid=ep` for `newuidmap` and `cap_setgid=ep` for `newgidmap`. This preserves the caller's effective UID so the helpers can manage its child user namespace without requiring outer `CAP_SYS_ADMIN`.
 
@@ -32,8 +34,12 @@ podman system service --time=0
 
 Podman reports errors directly, Ctrl-C stops the service, and there is no hidden background manager or PID bookkeeping. The Feature does not start it automatically or configure any application's API client. Endpoint selection, networking overrides and test-library settings belong to the consuming project's configuration. Ordinary Podman CLI commands continue to use the local engine by default.
 
+## Verification
+
+The Podman Feature PR workflow builds the local Feature with a reference Dev Container CLI and verifies installation/version admission inside the image; it does not create a Dev Container, run nested containers or publish an archive. Docker can build this image but cannot run its Podman-specific `unmask=/proc/*` profile. Live rootless networking, native API environment updates and retained-storage reopen remain unverified for 0.2.0 and require explicit qualification on a compatible Podman host before production enablement. Build-only CI success is not a passing or skipped runtime test.
+
 ## Compatibility and host requirements
 
-Reference the published Feature as `"forgejo.mwasplund.com/mwasplund/devcontainers/podman-in-podman:0": {}` in `devcontainer.json`, or use a local path if testing before publication. The chosen Dev Container implementation must support Feature volumes and the `${devcontainerId}` substitution. Rebuild the development container to apply the Feature; do not execute the installer inside an existing container to retrofit it.
+Reference the published Feature as `"ghcr.io/mwasplund/devcontainers/podman-in-podman:0": {}` in `devcontainer.json`, or use a local path if testing before publication. The chosen Dev Container implementation must support Feature volumes and the `${devcontainerId}` substitution. Rebuild the development container to apply the Feature; do not execute the installer inside an existing container to retrofit it.
 
 Nested rootless Podman still needs usable user namespaces, newuidmap/newgidmap, representable subordinate UID/GID ranges and appropriate kernel/mount/network/cgroup support. Merely installing packages or adding a cache volume does not provide missing outer capabilities. An outer no-new-privileges policy can prevent mapping helpers from working. The Feature deliberately relaxes only the documented outer seccomp and `/proc` protections, does not change subordinate IDs, and never falls back to rootful/privileged execution. Inspect native Podman failures rather than hiding them behind further custom configuration; real container and any required API-client tests are still necessary.
